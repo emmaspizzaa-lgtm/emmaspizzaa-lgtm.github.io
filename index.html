@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emma's Pizza · Pide aquí</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálida y directa, como el mostrador de la pizzería
+   IDEA: la caja de pizza / el menú pegado en la pared del local
+   PICTURE: una pizza grande dibujada que cambia con el tamaño y los sabores (mitad y mitad)
+   COLOUR and TYPE: negro de la marca, coral #FF6262 y ámbar #FFBD59; Fraunces para el nombre, Figtree para leer
+   LAYOUT: cabecera negra, armador de pizza con su dibujo, menú, carrito fijo abajo, pago en una columna */
+:root{color-scheme:light dark;--bg:light-dark(#F6F3EF,#14110F);--card:light-dark(#fff,#211C19);--ink:light-dark(#1C1714,#F4EEE8);--mut:light-dark(#6E6660,#B3A9A1);--line:light-dark(#E8E1DA,#3A322C);--coral:#FF6262;--amber:#FFBD59;--black:#0E0C0B;--ok:light-dark(#1E6B34,#7FD39B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.demo{background:var(--amber);color:#1C1714;text-align:center;font-size:13px;font-weight:700;padding:6px 12px}
+header{background:var(--black);color:#fff;padding:22px 0 26px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD38A,#E8932E 60%,#9A4F12);display:grid;place-items:center;border:3px solid var(--coral);flex:none}
+.brand h1{font-size:clamp(32px,6vw,46px);color:var(--amber);letter-spacing:.5px}
+.brand p{margin:2px 0 0;color:#C9BFB6;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;background:#2A2420;color:#fff}
+.pill.promo{background:var(--coral);color:#1C1714}
+.pill.lealtad{background:var(--amber);color:#1C1714}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;padding-top:10px;padding-bottom:10px;overflow-x:auto}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section{padding:26px 0}
+.sec-t{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.sec-s{color:var(--mut);margin:0 0 16px}
+.builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px)}
+.fig{display:grid;place-items:center;aspect-ratio:1;max-width:420px;width:100%;margin:0 auto}
+.fig svg{width:100%;height:100%;transition:transform .35s ease}
+.lbl{font-size:13px;font-weight:800;color:var(--mut);margin:14px 0 8px}
+.sizes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.opt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 4px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+.opt small{font-weight:600;color:var(--mut);font-size:13px;white-space:nowrap}
+.opt.on{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--card))}
+.flav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.flav .opt{min-height:48px;font-size:14px;padding:8px 6px;text-align:center}
+.add{width:100%;margin-top:16px;border:0;border-radius:14px;background:var(--black);color:#fff;font-weight:800;font-size:17px;min-height:54px}
+.add:disabled{opacity:.45;cursor:not-allowed}
+:root[data-theme=dark] .add,.add{box-shadow:0 0 0 2px var(--amber) inset}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.item h3{font-family:Figtree,sans-serif;font-size:17px;font-weight:800}
+.item p{margin:0;color:var(--mut);font-size:14px;flex:1}
+.item .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.price{font-weight:800;color:var(--coral);white-space:nowrap}
+.plus{border:0;border-radius:12px;background:var(--coral);color:#1C1714;font-weight:800;min-width:44px;min-height:44px;font-size:20px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--black);color:#fff;padding:12px max(4vw,16px)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding:0}
+.bar b{font-size:20px}
+.go{margin-left:auto;border:0;border-radius:14px;background:var(--coral);color:#1C1714;font-weight:800;padding:0 22px;min-height:50px;font-size:16px}
+.go:disabled{opacity:.4}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px max(4vw,18px) 28px}
+.panel h2{font-size:28px;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li .n{flex:1}.li .n small{display:block;color:var(--mut)}
+.li.gift{background:color-mix(in srgb,var(--amber) 22%,transparent);border-radius:12px;padding:10px;border:0;margin:6px 0}
+.q{display:flex;align-items:center;gap:6px}
+.q button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin:14px 0}
+.f{display:block;margin-top:12px;font-weight:700;font-size:14px}
+.f input,.f textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font:16px Figtree,sans-serif}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.err{color:var(--coral);font-weight:700;margin-top:10px;min-height:20px}
+.big{width:100%;border:0;border-radius:14px;background:var(--coral);color:#1C1714;font-weight:800;font-size:18px;min-height:56px;margin-top:8px}
+.ghost{width:100%;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font-weight:700;min-height:48px;margin-top:8px}
+.done{text-align:center}
+.done .ok{width:84px;height:84px;border-radius:50%;background:var(--amber);display:grid;place-items:center;margin:4px auto 12px;font-size:40px;color:#1C1714;font-weight:900}
+.wa{display:block;text-align:center;text-decoration:none;border-radius:14px;background:#25D366;color:#0b2a17;font-weight:800;padding:15px;margin-top:12px}
+.loyal{margin-top:8px;font-size:14px;color:var(--mut)}
+footer{color:var(--mut);font-size:14px;padding:10px 0 30px}
+@media(max-width:760px){.builder{grid-template-columns:1fr}.fig{max-width:280px}}
+@media(max-width:420px){.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}.flav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.fig svg{transition:none}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" style="display:none">DEMO para revisión · los pedidos de esta página no se envían</div>
+<header><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 3 L27 25 Q15 30 3 25 Z" fill="#FFE0A3" stroke="#9A4F12" stroke-width="1.5"/><circle cx="14" cy="15" r="2.4" fill="#C9302C"/><circle cx="18" cy="21" r="2.4" fill="#C9302C"/><circle cx="11" cy="22" r="2.2" fill="#C9302C"/></svg></div>
+    <div><h1>Emma's</h1><p>Pizzería · arma tu pedido y te lo llevamos</p></div></div>
+  <div class="chips"><span class="pill promo">Lunes y martes: gaseosa 250 ml gratis con tu pizza de 20 cm</span><span class="pill lealtad" id="lealPill">Cada 10 compras: pizza de 20 cm de regalo</span></div>
+</div></header>
+<nav><div class="wrap">
+  <button class="tab on" data-go="pizzas">Pizzas</button><button class="tab" data-go="adicionales">Adicionales</button><button class="tab" data-go="comida">Hamburguesa y papas</button><button class="tab" data-go="bebidas">Bebidas</button>
+</div></nav>
+<main class="wrap"><p class="sec-s" id="cargando" style="padding-top:20px">Cargando el menú…</p><span id="sim" style="display:none"></span>
+  <section id="pizzas">
+    <h2 class="sec-t">Arma tu pizza</h2><p class="sec-s">Elige el tamaño y uno o dos sabores (mitad y mitad).</p>
+    <div class="builder">
+      <div class="fig"><svg id="pz" viewBox="-110 -110 220 220" role="img" aria-label="Tu pizza"></svg></div>
+      <div>
+        <div class="lbl">1 · Tamaño</div><div class="sizes" id="sizes"></div>
+        <div class="lbl">2 · Sabor <span style="font-weight:600">(toca dos para mitad y mitad)</span></div><div class="flav" id="flav"></div>
+        <button class="add" id="addPz" disabled>Elige un sabor</button>
+      </div>
+    </div>
+  </section>
+  <section id="adicionales">
+    <h2 class="sec-t">Adicionales</h2><p class="sec-s">Ponle más de lo que te gusta. Eliges el ingrediente y cuántos gramos; si tienes varias pizzas, dinos en la nota a cuál va.</p>
+    <div class="builder" style="grid-template-columns:1fr">
+      <div>
+        <div class="lbl">1 · Ingrediente</div><div class="flav" id="adIng"></div>
+        <div class="lbl">2 · Cantidad</div><div class="sizes" id="adG"></div>
+        <label class="f" style="max-width:220px">Otra cantidad (gramos)<input id="adOtro" inputmode="numeric" placeholder="Ej: 80"></label>
+        <button class="add" id="addAd" disabled>Elige un ingrediente</button>
+      </div>
+    </div>
+  </section>
+  <section id="comida"><h2 class="sec-t">Hamburguesa y papas</h2><p class="sec-s">Para acompañar o para antojo.</p><div class="grid" id="gComida"></div></section>
+  <section id="bebidas"><h2 class="sec-t">Bebidas</h2><p class="sec-s">Bien frías.</p><div class="grid" id="gBeb"></div></section>
+  <footer>Precios en pesos colombianos. Tu pedido llega como "por confirmar" y te escribimos por WhatsApp para confirmarlo.</footer>
+</main>
+<div class="bar"><div class="wrap"><div><div style="font-size:13px;color:#C9BFB6" id="bN">Tu pedido está vacío</div><b id="bT">$0</b></div><button class="go" id="bGo" disabled>Ver pedido</button></div></div>
+<div class="sheet" id="sh"><div class="panel" id="pn"></div></div>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbyX0zqTokXFqxXDGYZprmKYgFY3YaPnMObJ7ZqIh3mamGn2JYwWL7sKNTTcEu9Yfc1f/exec';
+const WA='573054711724';
+const COLS=['#F6C344','#E8B38A','#C9A27E','#B5543C','#5E9C4A','#C0473B','#C9302C','#D9822B','#E05B4B','#8E6BBF','#4E8FB0'];
+// Datos de respaldo (solo para el modo demo, cuando no hay conexión con la app)
+const DEMO={productos:[{id:'PRD01',n:'PIZZA 20 CM',cat:'PIZZA',t:'20 CM',p:15000},{id:'PRD02',n:'PIZZA 27 CM',cat:'PIZZA',t:'27 CM',p:25000},{id:'PRD03',n:'PIZZA 30 CM',cat:'PIZZA',t:'30 CM',p:30000},{id:'PRD04',n:'PIZZA 40 CM',cat:'PIZZA',t:'40 CM',p:40000},{id:'PRD05',n:'PIZZA 50 CM',cat:'PIZZA',t:'50 CM',p:60000},{id:'PRD06',n:'HAMBURGUESA',cat:'HAMBURGUESA',t:'',p:23000},{id:'PRD07',n:'SALCHIPAPA',cat:'SALCHIPAPA',t:'',p:15000},{id:'PRD08',n:'PORCION DE PAPA',cat:'SALCHIPAPA',t:'',p:8000},{id:'PRD09',n:'GASEOSA 250 ML',cat:'BEBIDA',t:'',p:2500,st:16},{id:'PRD10',n:'GASEOSA 350 ML VIDRIO',cat:'BEBIDA',t:'',p:3000,st:26},{id:'PRD12',n:'GASEOSA 1.5 LT',cat:'BEBIDA',t:'',p:7000,st:6}],
+ sabores:['HAWAIANA','POLLO Y JAMON','POLLO Y CHAMPIÑONES','POLLO Y TOCINETA','VEGETALES','CARNES FRIAS','PEPPERONI','MEXICANA','NAPOLITANA'],
+ adics:[['INS001','QUESO',24.8],['INS004','POLLO',16.95],['INS003','JAMON',14.4],['INS002','PIÑA CALADA',11.867],['INS005','CHAMPIÑON',31.6],['INS012','TOCINETA',16],['INS006','TOMATE',2.852],['INS007','CEBOLLA',3.784],['INS023','PEPERONI',62.5],['INS025','CARNE MOLIDA',26],['INS026','TOSTACOS',8.2],['INS009','PEPINO',4]].map(a=>({id:a[0],n:a[1],c:a[2]})),
+ margen:2.88,promo:false,lealtad:{n:10,min:25000}};
+const DESC={HAMBURGUESA:'Con papas a la francesa y salsas de la casa.',SALCHIPAPA:'Papas, salchicha y salsas tártara y rosada.','PORCION DE PAPA':'Papas a la francesa.','GASEOSA 1.5 LT':'Para compartir.'};
+let M=null,LIVE=false,PZ=[],COM=[],BEB=[],ADI=[],SAB=[];
+const GRS=[25,50,100,150,200];
+const S={size:null,sab:[],cart:[],sim:false,step:'cart',sending:false,f:{n:'',tel:'',ent:'Domicilio',dir:'',pago:'Efectivo',nota:''}},A={i:-1,g:50};
+const $=id=>document.getElementById(id);
+const m=v=>'$'+Math.round(v).toLocaleString('es-CO');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>String(s).toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase()).replace(/ Y /g,' y ').replace(/ De /g,' de ').replace(/\bMl\b/g,'ml').replace(/\bLt\b/g,'L');
+const adPrecio=(c,g)=>Math.ceil(g*c*M.margen/500)*500;
+const cm=p=>Number((String(p.t||p.n).match(/(\d+)\s*CM/i)||[])[1])||0;
+const promoDia=()=>S.sim||!!M.promo;
+function setup(data){M=data;PZ=M.productos.filter(p=>p.cat==='PIZZA').sort((a,b)=>a.p-b.p);COM=M.productos.filter(p=>p.cat!=='PIZZA'&&!/BEBID/.test(p.cat));BEB=M.productos.filter(p=>/BEBID/.test(p.cat)&&p.st>0);
+  ADI=M.adics;SAB=M.sabores.map((s,i)=>[s,COLS[i%COLS.length]]);S.size=(PZ.find(p=>cm(p)===40)||PZ[PZ.length-1]||{}).id;
+  $('demo').style.display=LIVE?'none':'block';$('sim').style.display=LIVE?'none':'flex';
+  $('lealPill').textContent='Cada '+M.lealtad.n+' compras desde '+m(M.lealtad.min)+': pizza de 20 cm de regalo';
+  rSizes();rFlav();rAd();pizzaSvg();items(COM,'gComida');items(BEB,'gBeb');bar();$('cargando').style.display='none'}
+const pz=()=>PZ.find(p=>p.id===S.size)||PZ[0];
+function pizzaSvg(){const p=pz();if(!p)return;const r=58+(cm(p)-20)*1.55,col=n=>(SAB.find(x=>x[0]===n)||[0,'#E9D3A8'])[1],c1=col(S.sab[0]),c2=S.sab[1]?col(S.sab[1]):c1;
+  const tops=(c,a0,a1)=>{let o='';for(let i=0;i<9;i++){const a=a0+(a1-a0)*((i*0.618)%1),d=r*(.25+.55*((i*0.37)%1));o+=`<circle cx="${(Math.cos(a)*d).toFixed(1)}" cy="${(Math.sin(a)*d).toFixed(1)}" r="${(r*.085).toFixed(1)}" fill="${c}" stroke="rgba(0,0,0,.18)"/>`}return o};
+  const half=S.sab[1];
+  $('pz').innerHTML=`<ellipse cx="4" cy="${r*0.98}" rx="${r*1.02}" ry="${r*.16}" fill="rgba(0,0,0,.15)"/><circle r="${r+8}" fill="#D9963F"/><circle r="${r+3}" fill="#EBB25C"/><circle r="${r-2}" fill="#C8402F"/><circle r="${r-6}" fill="#F7DFA1"/>
+  ${S.sab.length?tops(c1,half?Math.PI/2:0,half?Math.PI*1.5:Math.PI*2)+(half?tops(c2,-Math.PI/2,Math.PI/2):''):''}
+  ${half?`<line x1="0" y1="${-r}" x2="0" y2="${r}" stroke="#9A4F12" stroke-width="2" stroke-dasharray="5 4"/>`:''}
+  <circle r="${r+8}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="${r*.6} ${r*5}" transform="rotate(-130)"/>
+  <text y="${r+30}" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="15" fill="currentColor">${cm(p)} cm</text>`}
+function rSizes(){$('sizes').innerHTML=PZ.map(p=>`<button class="opt ${p.id===S.size?'on':''}" data-size="${esc(p.id)}">${cm(p)} cm<small>${m(p.p)}</small></button>`).join('')}
+function rFlav(){$('flav').innerHTML=SAB.map(s=>`<button class="opt ${S.sab.includes(s[0])?'on':''}" data-sab="${esc(s[0])}">${esc(cap(s[0]))}</button>`).join('');
+  const b=$('addPz'),p=pz();b.disabled=!S.sab.length;b.textContent=S.sab.length?`+ Agregar pizza ${cm(p)} cm · ${S.sab.map(cap).join(' / ')} · ${m(p.p)}`:'Elige un sabor'}
+function rAd(){$('adIng').innerHTML=ADI.map((a,i)=>`<button class="opt ${A.i===i?'on':''}" data-ad="${i}">${esc(cap(a.n))}<small>${m(adPrecio(a.c,50))} / 50 g</small></button>`).join('');
+  $('adG').innerHTML=GRS.map(g=>`<button class="opt ${A.g===g?'on':''}" data-adg="${g}">${g} g${A.i>=0?`<small>${m(adPrecio(ADI[A.i].c,g))}</small>`:''}</button>`).join('');
+  const b=$('addAd');b.disabled=A.i<0||!(A.g>0);b.textContent=A.i<0?'Elige un ingrediente':!(A.g>0)?'Escribe los gramos':`+ Agregar ${cap(ADI[A.i].n).toLowerCase()} ${A.g} g · ${m(adPrecio(ADI[A.i].c,A.g))}`}
+function items(arr,g){$(g).innerHTML=arr.length?arr.map((x,i)=>`<div class="item"><h3>${esc(cap(x.n))}</h3><p>${esc(DESC[x.n]||'')}</p><div class="row"><span class="price">${m(x.p)}</span><button class="plus" aria-label="Agregar ${esc(cap(x.n))}" data-add="${g}:${i}">+</button></div></div>`).join(''):'<p class="sec-s">No hay disponibles en este momento.</p>'}
+function add(o){const k=S.cart.find(c=>c.key===o.key);if(o.max&&k&&k.q>=o.max){toast('Solo quedan '+o.max);return}if(k)k.q++;else S.cart.push({...o,q:1});bar();toast(o.n)}
+function lines(){const L=S.cart.slice(),p20=PZ.find(p=>cm(p)===20),g250=BEB.find(b=>/250/.test(b.n));
+  if(promoDia()&&p20&&g250){const n20=S.cart.filter(c=>c.id===p20.id).reduce((a,c)=>a+c.q,0),ya=S.cart.filter(c=>c.id===g250.id).reduce((a,c)=>a+c.q,0),reg=Math.min(n20,Math.max(0,(g250.st||0)-ya));if(reg)L.push({n:'Gaseosa 250 ml',d:'Promo lunes y martes',p:0,q:reg,gift:1})}return L}
+const total=()=>S.cart.reduce((a,c)=>a+c.p*c.q,0);
+function bar(){const n=S.cart.reduce((a,c)=>a+c.q,0);$('bN').textContent=n?n+(n>1?' productos':' producto'):'Tu pedido está vacío';$('bT').textContent=m(total());$('bGo').disabled=!n}
+let tt;function toast(t){$('bN').textContent='Agregado: '+t;clearTimeout(tt);tt=setTimeout(bar,1400)}
+function open(step){S.step=step;$('sh').classList.add('on');panel()}
+function close(){$('sh').classList.remove('on')}
+function li(c){const i=S.cart.indexOf(c);return `<div class="li ${c.gift?'gift':''}"><div class="n"><b>${esc(c.n)}</b>${c.d?`<small>${esc(c.d)}</small>`:''}</div>${c.gift||S.step==='done'?`<b>${c.q}×</b>`:`<div class="q"><button data-q="${i}:-1" aria-label="Quitar uno">−</button><b>${c.q}</b><button data-q="${i}:1" aria-label="Agregar uno">+</button></div>`}<b style="width:84px;text-align:right;white-space:nowrap">${c.p?m(c.p*c.q):'Gratis'}</b></div>`}
+function panel(){const f=S.f,pn=$('pn');
+  if(S.step==='done'){const L=S.lastL,txt=encodeURIComponent(`Hola Emma's, acabo de hacer un pedido en la página (${S.lastId||'demo'}):\n${L.map(c=>c.q+' x '+c.n+(c.d?' ('+c.d+')':'')).join('\n')}\nTotal: ${m(S.lastT)}\nA nombre de: ${f.n}`);
+    pn.innerHTML=`<div class="done"><div class="ok">✓</div><h2>¡Recibimos tu pedido, ${esc(f.n.split(' ')[0])}!</h2><p class="sec-s">Lo estamos revisando. Te escribimos al ${esc(f.tel)} para confirmarlo${f.ent==='Domicilio'?' y decirte cuánto tarda en llegar':''}.</p>
+    <div style="text-align:left">${L.map(li).join('')}<div class="tot"><span>Total</span><span>${m(S.lastT)}</span></div></div>
+    <a class="wa" href="https://wa.me/${WA}?text=${txt}" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+    <p class="loyal">Con esta compra sumas a tu pizza de regalo (cada ${M.lealtad.n} compras desde ${m(M.lealtad.min)}).</p><button class="ghost" id="nuevo">Hacer otro pedido</button>${LIVE?'':'<p class="loyal">Demo: este pedido no se envió.</p>'}</div>`;return}
+  if(S.step==='pay'){pn.innerHTML=`<h2>Tus datos</h2>
+    <label class="f">Nombre<input id="fn" autocomplete="name" value="${esc(f.n)}"></label>
+    <label class="f">Celular (WhatsApp)<input id="ft" inputmode="tel" autocomplete="tel" value="${esc(f.tel)}"></label>
+    <div class="f">¿Cómo lo recibes?<div class="seg">${['Domicilio','Recoger en el local'].map(x=>`<button class="opt ${f.ent===x?'on':''}" data-ent="${x}">${x}</button>`).join('')}</div></div>
+    ${f.ent==='Domicilio'?`<label class="f">Dirección y barrio<input id="fd" autocomplete="street-address" placeholder="Ej: Mz 29 Cs 10, Poblado 2" value="${esc(f.dir)}"></label>`:''}
+    <div class="f">¿Cómo pagas?<div class="seg">${['Efectivo','Transferencia'].map(x=>`<button class="opt ${f.pago===x?'on':''}" data-pago="${x}">${x}</button>`).join('')}</div></div>
+    <label class="f">Nota (opcional)<textarea id="fo" rows="2" placeholder="Ej: sin cebolla, el adicional va en la hawaiana">${esc(f.nota)}</textarea></label>
+    <div class="tot"><span>Total</span><span>${m(total())}</span></div><div class="err" id="er"></div>
+    <button class="big" id="send" ${S.sending?'disabled':''}>${S.sending?'Enviando…':'Enviar pedido'}</button><button class="ghost" id="back">Volver al pedido</button>`;return}
+  const L=lines();
+  pn.innerHTML=`<h2>Tu pedido</h2>${L.length?L.map(li).join(''):'<p class="sec-s">Aún no has agregado nada.</p>'}
+    <div class="tot"><span>Total</span><span>${m(total())}</span></div>
+    ${LIVE?'':`<label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)"><input type="checkbox" id="simc" ${S.sim?'checked':''}> Demo: simular que hoy es lunes</label>`}
+    <button class="big" id="toPay" ${S.cart.length?'':'disabled'}>Continuar</button><button class="ghost" id="seguir">Seguir pidiendo</button>`}
+function keep(){[['fn','n'],['ft','tel'],['fd','dir'],['fo','nota']].forEach(k=>{const e=$(k[0]);if(e)S.f[k[1]]=e.value})}
+async function send(){keep();const f=S.f;f.n=f.n.trim();f.tel=f.tel.trim();f.dir=f.dir.trim();f.nota=f.nota.trim();
+  const e=!f.n?'Escribe tu nombre':f.tel.replace(/\D/g,'').length<10?'Escribe tu celular de 10 dígitos':(f.ent==='Domicilio'&&f.dir.length<6)?'Escribe la dirección':'';
+  if(e){$('er').textContent=e;return}
+  S.lastL=lines();S.lastT=total();
+  if(!LIVE){S.lastId='';open('done');return}
+  S.sending=true;panel();
+  try{const r=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({tipo:'pedidoWeb',nombre:f.n,tel:f.tel,entrega:f.ent==='Domicilio'?'DOMICILIO':'RECOGER',dir:f.ent==='Domicilio'?f.dir:'',pago:f.pago.toUpperCase(),nota:f.nota,items:S.cart.map(c=>({...c.payload,q:c.q}))})}).then(x=>x.json());
+    S.sending=false;if(!r.ok)throw new Error(r.err||'No se pudo enviar');S.lastId=r.id;S.lastT=r.total;open('done')}
+  catch(err){S.sending=false;panel();$('er').innerHTML=esc(err.message||'No se pudo enviar')+'. Intenta de nuevo o <a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.'}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,input');if(!t||!M)return;const d=t.dataset;
+  if(d.size){S.size=d.size;rSizes();rFlav();pizzaSvg()}
+  else if(d.sab){const i=S.sab.indexOf(d.sab);if(i>=0)S.sab.splice(i,1);else{S.sab.push(d.sab);if(S.sab.length>2)S.sab.shift()}rFlav();pizzaSvg()}
+  else if(t.id==='addPz'){const p=pz();add({key:p.id+'|'+S.sab.join('|'),id:p.id,n:'Pizza '+cm(p)+' cm',d:S.sab.map(cap).join(' / '),p:p.p,payload:{id:p.id,s1:S.sab[0],s2:S.sab[1]||''}});S.sab=[];rFlav();pizzaSvg()}
+  else if(d.ad){A.i=+d.ad;rAd()}
+  else if(d.adg){A.g=+d.adg;$('adOtro').value='';rAd()}
+  else if(t.id==='addAd'){const a=ADI[A.i];add({key:'AD|'+a.id+'|'+A.g,id:'ADICIONAL',n:'Adicional '+cap(a.n).toLowerCase(),d:A.g+' g',p:adPrecio(a.c,A.g),payload:{ad:a.id,g:A.g}});A.i=-1;A.g=50;$('adOtro').value='';rAd()}
+  else if(d.add){const[g,i]=d.add.split(':'),x=(g==='gComida'?COM:BEB)[+i];add({key:x.id,id:x.id,n:cap(x.n),d:'',p:x.p,max:x.st||0,payload:{id:x.id}})}
+  else if(d.go){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));$(d.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  else if(t.id==='bGo')open('cart');
+  else if(d.q){const[i,s]=d.q.split(':').map(Number),c=S.cart[i];if(s>0&&c.max&&c.q>=c.max)return;c.q+=s;if(c.q<=0)S.cart.splice(i,1);bar();panel()}
+  else if(t.id==='simc'){S.sim=t.checked;panel()}
+  else if(t.id==='toPay')open('pay');
+  else if(t.id==='seguir')close();
+  else if(d.ent){keep();S.f.ent=d.ent;panel()}
+  else if(d.pago){keep();S.f.pago=d.pago;panel()}
+  else if(t.id==='back'){keep();open('cart')}
+  else if(t.id==='send')send();
+  else if(t.id==='nuevo'){S.cart=[];S.step='cart';bar();close()}
+});
+for(const q of document.querySelectorAll('.cart-items'))q.textContent='';
+$('sh').addEventListener('click',e=>{if(e.target.id==='sh')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('adOtro').addEventListener('input',e=>{const g=Math.round(Number(e.target.value.replace(/\D/g,'')));A.g=g>0&&g<=1000?g:0;if(M)rAd()});
+const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+fetch(API+'?api=menu',{credentials:'omit',signal:ctl.signal}).then(r=>r.json()).then(d=>{clearTimeout(to);if(!d||!d.ok)throw 0;LIVE=true;setup(d)}).catch(()=>{clearTimeout(to);LIVE=false;setup(DEMO)});
+}
+</script>
+</body>
+</html>
