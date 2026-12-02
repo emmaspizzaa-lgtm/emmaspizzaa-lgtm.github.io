@@ -83,6 +83,12 @@ section{padding:26px 0}
 .wa{display:block;text-align:center;text-decoration:none;border-radius:14px;background:#25D366;color:#0b2a17;font-weight:800;padding:15px;margin-top:12px}
 .loyal{margin-top:8px;font-size:14px;color:var(--mut)}
 footer{color:var(--mut);font-size:14px;padding:10px 0 30px}
+@keyframes late{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,98,98,.55)}50%{transform:scale(1.03);box-shadow:0 0 0 10px rgba(255,98,98,0)}}
+.add.listo{background:var(--coral);color:#1C1714;box-shadow:none;animation:late 1.4s ease-in-out infinite}
+.addbar{margin-left:auto;border:0;border-radius:14px;background:var(--coral);color:#1C1714;font-weight:800;padding:0 20px;min-height:54px;font-size:17px;animation:late 1.4s ease-in-out infinite;display:none}
+.aviso{background:color-mix(in srgb,var(--amber) 30%,var(--card));border:2px solid var(--amber);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.aviso button{margin-top:8px;width:100%;border:0;border-radius:12px;background:var(--coral);color:#1C1714;font-weight:800;min-height:46px}
+@media(prefers-reduced-motion:reduce){.add.listo,.addbar{animation:none}}
 @media(max-width:760px){.builder{grid-template-columns:1fr}.fig{max-width:280px}}
 @media(max-width:420px){.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}.flav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.fig svg{transition:none}}
@@ -125,7 +131,7 @@ footer{color:var(--mut);font-size:14px;padding:10px 0 30px}
   <section id="bebidas"><h2 class="sec-t">Bebidas</h2><p class="sec-s">Bien frías.</p><div class="grid" id="gBeb"></div></section>
   <footer>Precios en pesos colombianos. Tu pedido llega como "por confirmar" y te escribimos por WhatsApp para confirmarlo.</footer>
 </main>
-<div class="bar"><div class="wrap"><div><div style="font-size:13px;color:#C9BFB6" id="bN">Tu pedido está vacío</div><b id="bT">$0</b></div><button class="go" id="bGo" disabled>Ver pedido</button></div></div>
+<div class="bar"><div class="wrap"><div><div style="font-size:13px;color:#C9BFB6" id="bN">Tu pedido está vacío</div><b id="bT">$0</b></div><button class="go" id="bGo" disabled>Ver pedido</button><button class="addbar" id="bAdd">＋ Agregar al pedido</button></div></div>
 <div class="sheet" id="sh"><div class="panel" id="pn"></div></div>
 <script>
 {
@@ -164,16 +170,19 @@ function pizzaSvg(){const p=pz();if(!p)return;const r=58+(cm(p)-20)*1.55,col=n=>
   <text y="${r+30}" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="15" fill="currentColor">${cm(p)} cm</text>`}
 function rSizes(){$('sizes').innerHTML=PZ.map(p=>`<button class="opt ${p.id===S.size?'on':''}" data-size="${esc(p.id)}">${cm(p)} cm<small>${m(p.p)}</small></button>`).join('')}
 function rFlav(){$('flav').innerHTML=SAB.map(s=>`<button class="opt ${S.sab.includes(s[0])?'on':''}" data-sab="${esc(s[0])}">${esc(cap(s[0]))}</button>`).join('');
-  const b=$('addPz'),p=pz();b.disabled=!S.sab.length;b.textContent=S.sab.length?`+ Agregar pizza ${cm(p)} cm · ${S.sab.map(cap).join(' / ')} · ${m(p.p)}`:'Elige un sabor'}
+  const b=$('addPz'),p=pz();b.disabled=!S.sab.length;b.classList.toggle('listo',S.sab.length>0);if(M)bar();b.textContent=S.sab.length?`+ Agregar pizza ${cm(p)} cm · ${S.sab.map(cap).join(' / ')} · ${m(p.p)}`:'Elige un sabor'}
 function rAd(){$('adIng').innerHTML=ADI.map((a,i)=>`<button class="opt ${A.i===i?'on':''}" data-ad="${i}">${esc(cap(a.n))}<small>${m(adPrecio(a.c,50))} / 50 g</small></button>`).join('');
   $('adG').innerHTML=GRS.map(g=>`<button class="opt ${A.g===g?'on':''}" data-adg="${g}">${g} g${A.i>=0?`<small>${m(adPrecio(ADI[A.i].c,g))}</small>`:''}</button>`).join('');
   const b=$('addAd');b.disabled=A.i<0||!(A.g>0);b.textContent=A.i<0?'Elige un ingrediente':!(A.g>0)?'Escribe los gramos':`+ Agregar ${cap(ADI[A.i].n).toLowerCase()} ${A.g} g · ${m(adPrecio(ADI[A.i].c,A.g))}`}
 function items(arr,g){$(g).innerHTML=arr.length?arr.map((x,i)=>`<div class="item"><h3>${esc(cap(x.n))}</h3><p>${esc(DESC[x.n]||'')}</p><div class="row"><span class="price">${m(x.p)}</span><button class="plus" aria-label="Agregar ${esc(cap(x.n))}" data-add="${g}:${i}">+</button></div></div>`).join(''):'<p class="sec-s">No hay disponibles en este momento.</p>'}
+function addPizza(){const p=pz();if(!p||!S.sab.length)return;add({key:p.id+'|'+S.sab.join('|'),id:p.id,n:'Pizza '+cm(p)+' cm',d:S.sab.map(cap).join(' / '),p:p.p,payload:{id:p.id,s1:S.sab[0],s2:S.sab[1]||''}});S.sab=[];rFlav();pizzaSvg();bar();toast('Pizza '+cm(p)+' cm')}
 function add(o){const k=S.cart.find(c=>c.key===o.key);if(o.max&&k&&k.q>=o.max){toast('Solo quedan '+o.max);return}if(k)k.q++;else S.cart.push({...o,q:1});bar();toast(o.n)}
 function lines(){const L=S.cart.slice(),p20=PZ.find(p=>cm(p)===20),g250=BEB.find(b=>/250/.test(b.n));
   if(promoDia()&&p20&&g250){const n20=S.cart.filter(c=>c.id===p20.id).reduce((a,c)=>a+c.q,0),ya=S.cart.filter(c=>c.id===g250.id).reduce((a,c)=>a+c.q,0),reg=Math.min(n20,Math.max(0,(g250.st||0)-ya));if(reg)L.push({n:'Gaseosa 250 ml',d:'Promo lunes y martes',p:0,q:reg,gift:1})}return L}
 const total=()=>S.cart.reduce((a,c)=>a+c.p*c.q,0);
-function bar(){const n=S.cart.reduce((a,c)=>a+c.q,0);$('bN').textContent=n?n+(n>1?' productos':' producto'):'Tu pedido está vacío';$('bT').textContent=m(total());$('bGo').disabled=!n}
+function bar(){const n=S.cart.reduce((a,c)=>a+c.q,0),arm=S.sab.length>0&&pz();$('bGo').style.display=(arm&&!n)?'none':'';$('bGo').disabled=!n;$('bGo').style.background=arm?'transparent':'';$('bGo').style.color=arm?'#fff':'';$('bGo').style.border=arm?'1px solid #5A5854':'';$('bAdd').style.display=arm?'block':'none';
+  if(arm){const p=pz();$('bN').textContent='Pizza '+cm(p)+' cm · '+S.sab.map(cap).join(' / ');$('bT').textContent=m(p.p);return}
+  $('bN').textContent=n?n+(n>1?' productos':' producto'):'Tu pedido está vacío';$('bT').textContent=m(total());$('bGo').disabled=!n}
 let tt;function toast(t){$('bN').textContent='Agregado: '+t;clearTimeout(tt);tt=setTimeout(bar,1400)}
 function open(step){S.step=step;$('sh').classList.add('on');panel()}
 function close(){$('sh').classList.remove('on')}
@@ -194,7 +203,7 @@ function panel(){const f=S.f,pn=$('pn');
     <div class="tot"><span>Total</span><span>${m(total())}</span></div><div class="err" id="er"></div>
     <button class="big" id="send" ${S.sending?'disabled':''}>${S.sending?'Enviando…':'Enviar pedido'}</button><button class="ghost" id="back">Volver al pedido</button>`;return}
   const L=lines();
-  pn.innerHTML=`<h2>Tu pedido</h2>${L.length?L.map(li).join(''):'<p class="sec-s">Aún no has agregado nada.</p>'}
+  pn.innerHTML=`<h2>Tu pedido</h2>${S.sab.length?`<div class="aviso"><b>Armaste una pizza que no has agregado</b><div>${esc('Pizza '+cm(pz())+' cm · '+S.sab.map(cap).join(' / ')+' · '+m(pz().p))}</div><button id="addAhora">Agregarla ahora</button></div>`:''}${L.length?L.map(li).join(''):'<p class="sec-s">Aún no has agregado nada.</p>'}
     <div class="tot"><span>Total</span><span>${m(total())}</span></div>
     ${LIVE?'':`<label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)"><input type="checkbox" id="simc" ${S.sim?'checked':''}> Demo: simular que hoy es lunes</label>`}
     <button class="big" id="toPay" ${S.cart.length?'':'disabled'}>Continuar</button><button class="ghost" id="seguir">Seguir pidiendo</button>`}
@@ -211,7 +220,8 @@ async function send(){keep();const f=S.f;f.n=f.n.trim();f.tel=f.tel.trim();f.dir
 document.addEventListener('click',ev=>{const t=ev.target.closest('button,input');if(!t||!M)return;const d=t.dataset;
   if(d.size){S.size=d.size;rSizes();rFlav();pizzaSvg()}
   else if(d.sab){const i=S.sab.indexOf(d.sab);if(i>=0)S.sab.splice(i,1);else{S.sab.push(d.sab);if(S.sab.length>2)S.sab.shift()}rFlav();pizzaSvg()}
-  else if(t.id==='addPz'){const p=pz();add({key:p.id+'|'+S.sab.join('|'),id:p.id,n:'Pizza '+cm(p)+' cm',d:S.sab.map(cap).join(' / '),p:p.p,payload:{id:p.id,s1:S.sab[0],s2:S.sab[1]||''}});S.sab=[];rFlav();pizzaSvg()}
+  else if(t.id==='bAdd'||t.id==='addAhora'){addPizza();if(t.id==='addAhora')panel()}
+  else if(t.id==='addPz')addPizza();
   else if(d.ad){A.i=+d.ad;rAd()}
   else if(d.adg){A.g=+d.adg;$('adOtro').value='';rAd()}
   else if(t.id==='addAd'){const a=ADI[A.i];add({key:'AD|'+a.id+'|'+A.g,id:'ADICIONAL',n:'Adicional '+cap(a.n).toLowerCase(),d:A.g+' g',p:adPrecio(a.c,A.g),payload:{ad:a.id,g:A.g}});A.i=-1;A.g=50;$('adOtro').value='';rAd()}
